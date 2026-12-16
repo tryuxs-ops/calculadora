@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Calculadora</title>
+<meta name="claude:search" content="Calculadora con el aspecto de la calculadora del iPhone con iOS 26, preparada para un truco de magia. Se multiplican dos números de cuatro cifras, se pulsa más o menos, el segundo número se escribe solo y el resultado muestra la fecha y la hora actuales. También conocida como truco de la calculadora o predicción con calculadora.">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#000; --txt:#fff; --digit:#323232; --fn:#5e5e5f; --op:#f09a37; --pill:#1b1b1d;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{height:100%;margin:0;background:var(--bg);color:var(--txt);display:flex;justify-content:center;
+  font-family:-apple-system,"SF Pro Display","SF Pro","Helvetica Neue",Arial,sans-serif;
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+.calc{width:100%;max-width:430px;height:100%;display:flex;flex-direction:column;padding:0 16px 28px}
+.bar{display:flex;justify-content:space-between}
+.pill{width:44px;height:44px;border:0;border-radius:50%;padding:0;background:var(--pill);cursor:pointer;
+  display:grid;place-items:center;box-shadow:inset 0 0 0 .6px rgba(255,255,255,.14);touch-action:manipulation}
+.pill svg{width:24px;height:24px;stroke:#fff;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.pill .f{fill:#fff;stroke:none}
+.pill .d{stroke-width:2}
+.top{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:flex-end}
+#disp{text-align:right;font-weight:300;font-size:68px;line-height:1;white-space:nowrap;padding:0 2px 12px;
+  font-variant-numeric:tabular-nums;touch-action:pan-y}
+.keys{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.k{--c:var(--digit);position:relative;aspect-ratio:1;border:0;border-radius:50%;padding:0;
+  font:inherit;font-size:38px;font-weight:300;color:var(--txt);cursor:pointer;touch-action:manipulation;
+  display:grid;place-items:center;
+  background:var(--c);
+  box-shadow:inset 0 0 0 .6px rgba(255,255,255,.2);
+  transition:transform .45s cubic-bezier(.2,1.7,.4,1),filter .3s}
+.k.fn{--c:var(--fn);box-shadow:inset 0 0 0 .6px rgba(255,255,255,.3)}
+.k.op{--c:var(--op);box-shadow:inset 0 0 0 .6px rgba(255,214,140,.7)}
+.k.op.act{--c:#fff;color:var(--op)}
+.k:active,.k.tap{filter:brightness(1.5);transition-duration:.07s}
+.k:focus-visible,.pill:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.k svg{stroke:currentColor;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.k.op svg{width:38.7px;height:38.7px;stroke-width:1.7}
+.k.op svg .f{fill:currentColor;stroke:none}
+.k.fn svg{width:48px;height:48px;stroke:#fff;stroke-width:1.4}
+.k.neg svg{width:44px;height:44px;stroke:#fff;stroke-width:1.5}
+</style>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Calculadora">
+<meta name="theme-color" content="#000000">
+<link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAAD8ElEQVR4nO3dz40TQRBG8VnEnTMSIgICICHS4EAaJEQA5MCZDDhYGlmYt/jPdNdX7fc7o5W79Lba7Gq8Lx8+fNykf3lT/QKUyziEjEPIOISMQ8g4hIxDyDiEjEPIOISMQ8g4hIxDyDiEjEPIOISMQ8g4hIxDyDiEjEPIOISMQ8g4hIxDyDiEjEPIOISMQ+ht9Qso8/Pr++v/8advv8a9klgvT/IRDDelcI1nyGXlOA4PgqwayoJxTGvi0mKVLBVHYRbnlklkhThCmrjUvZLeccRmca5vIl3jaJHFuY6JtPwhWLsytp6vudnm6DjivzRaIZ02xwJlbK1O0WNzNBro9fJXSIPNsWQZW4dzpceRP8FHhJ8u91oJH9yxMq+Y0M3xVGVsqedNjCNzUqMFnjoujsAZTZN29qw40qYzX9QEguKImkuhnDmkxJEzkQQh04iII2QWURJmEhGHMtXHkfAtkql8MsVxlJ8/XO18KuOwjGsUTqn+WlGssjhcG9ermlVNHJZxq5KJea0IFcTh2rjP/LnNjsMyHjF5el4rQlPjcG08buYM3RxC8+JwbRxl2iTdHELGITQpDu+UY82Zp5tDaMYTbwdm/u7Lj6O+VJXf3z8f9aVGPyfn5hAyDqHhcfhWdJzRs3VzCBmHkHEIjY3DNxyjDZ2wm0PIOISMQ8g4hIxDaOAv3vyvyjSDfgPn5hAyDiHjEDIOIeMQMg4h4xAyDiHjEDIOIeMQMg4h4xAyDqGxz8oe/lt7n5W9NO6JWTeHkHEIGYeQcQgZh9DYODL/RPtKhk7YzSFkHELGITQ8Dt92jOOnCaqMcQjN+JDazedmB5hwX7s5hCbF4dvSY82Zp5tDyDiE5sXhzXKUaZN0cwhNjcPl8biZM3RzCM2Ow+XxiMnTK9gc9nGf+XPzWhGqicPlcauSiZVtDvu4XtWsvFaEKuNweVyjcErFm8M+Xlc7n/prxT5I+WTq41CsiDjKv0UCJcwkIo4tYxY5QqaREscWM5FyOXMIimNLmkuVqAlkxbGFTWeytLPHxbHlzWiOwFMnxrFFTmqozPNOeuLtbss/KpeZxUno5tglz+5x4adLj2OLn+Dd8s+Vfq2cW+aKyc/ipMHm2HWZ6esanaLT5tg1XSGNsjjptDl27aa89XzNLTfHrsUK6ZjFSe84TmIT6ZvFyQpx7EIq6d7Ebqk4TgoTWSaLkwXj2E2rZLEmdivHce7wUFYN4tyzxHHpplyeIYVLzxuH/qvlD8E0h3EIGYeQcQgZh5BxCBmHkHEIGYeQcQgZh5BxCBmHkHEIGYeQcQgZh5BxCBmHkHEIGYeQcQgZh5BxCBmHkHEIGYeQcQj9AXTH5Q0YLflKAAAAAElFTkSuQmCC">
+<link rel="icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAAD8ElEQVR4nO3dz40TQRBG8VnEnTMSIgICICHS4EAaJEQA5MCZDDhYGlmYt/jPdNdX7fc7o5W79Lba7Gq8Lx8+fNykf3lT/QKUyziEjEPIOISMQ8g4hIxDyDiEjEPIOISMQ8g4hIxDyDiEjEPIOISMQ8g4hIxDyDiEjEPIOISMQ8g4hIxDyDiEjEPIOISMQ+ht9Qso8/Pr++v/8advv8a9klgvT/IRDDelcI1nyGXlOA4PgqwayoJxTGvi0mKVLBVHYRbnlklkhThCmrjUvZLeccRmca5vIl3jaJHFuY6JtPwhWLsytp6vudnm6DjivzRaIZ02xwJlbK1O0WNzNBro9fJXSIPNsWQZW4dzpceRP8FHhJ8u91oJH9yxMq+Y0M3xVGVsqedNjCNzUqMFnjoujsAZTZN29qw40qYzX9QEguKImkuhnDmkxJEzkQQh04iII2QWURJmEhGHMtXHkfAtkql8MsVxlJ8/XO18KuOwjGsUTqn+WlGssjhcG9ermlVNHJZxq5KJea0IFcTh2rjP/LnNjsMyHjF5el4rQlPjcG08buYM3RxC8+JwbRxl2iTdHELGITQpDu+UY82Zp5tDaMYTbwdm/u7Lj6O+VJXf3z8f9aVGPyfn5hAyDqHhcfhWdJzRs3VzCBmHkHEIjY3DNxyjDZ2wm0PIOISMQ8g4hIxDaOAv3vyvyjSDfgPn5hAyDiHjEDIOIeMQMg4h4xAyDiHjEDIOIeMQMg4h4xAyDqGxz8oe/lt7n5W9NO6JWTeHkHEIGYeQcQgZh9DYODL/RPtKhk7YzSFkHELGITQ8Dt92jOOnCaqMcQjN+JDazedmB5hwX7s5hCbF4dvSY82Zp5tDyDiE5sXhzXKUaZN0cwhNjcPl8biZM3RzCM2Ow+XxiMnTK9gc9nGf+XPzWhGqicPlcauSiZVtDvu4XtWsvFaEKuNweVyjcErFm8M+Xlc7n/prxT5I+WTq41CsiDjKv0UCJcwkIo4tYxY5QqaREscWM5FyOXMIimNLmkuVqAlkxbGFTWeytLPHxbHlzWiOwFMnxrFFTmqozPNOeuLtbss/KpeZxUno5tglz+5x4adLj2OLn+Dd8s+Vfq2cW+aKyc/ipMHm2HWZ6esanaLT5tg1XSGNsjjptDl27aa89XzNLTfHrsUK6ZjFSe84TmIT6ZvFyQpx7EIq6d7Ebqk4TgoTWSaLkwXj2E2rZLEmdivHce7wUFYN4tyzxHHpplyeIYVLzxuH/qvlD8E0h3EIGYeQcQgZh5BxCBmHkHEIGYeQcQgZh5BxCBmHkHEIGYeQcQgZh5BxCBmHkHEIGYeQcQgZh5BxCBmHkHEIGYeQcQj9AXTH5Q0YLflKAAAAAElFTkSuQmCC">
+<link rel="manifest" href="data:application/manifest+json;base64,eyJuYW1lIjogIkNhbGN1bGFkb3JhIiwgInNob3J0X25hbWUiOiAiQ2FsY3VsYWRvcmEiLCAiZGlzcGxheSI6ICJzdGFuZGFsb25lIiwgImJhY2tncm91bmRfY29sb3IiOiAiIzAwMDAwMCIsICJ0aGVtZV9jb2xvciI6ICIjMDAwMDAwIiwgInN0YXJ0X3VybCI6ICIuIiwgImljb25zIjogW3sic3JjIjogImRhdGE6aW1hZ2UvcG5nO2Jhc2U2NCxpVkJPUncwS0dnb0FBQUFOU1VoRVVnQUFBTFFBQUFDMENBSUFBQUN5cjVGbEFBQUQ4RWxFUVZSNG5PM2R6NDBUUVJCRzhWbkVuVE1TSWdJQ0lDSFM0RUFhSkVRQTVNQ1pERGhZR2xtWXQvalBkTmRYN2ZjN281Vzc5TGJhN0dxOEx4OCtmTnlrZjNsVC9RS1V5emlFakVQSU9JU01ROGc0aEl4RHlEaUVqRVBJT0lTTVE4ZzRoSXhEeURpRWpFUElPSVNNUThnNGhJeER5RGlFakVQSU9JU01ROGc0aEl4RHlEaUVqRVBJT0lTTVEraHQ5UXNvOC9Qcisrdi84YWR2djhhOWtsZ3ZUL0lSRERlbGNJMW55R1hsT0E0UGdxd2F5b0p4VEd2aTBtS1ZMQlZIWVJibmxrbGtoVGhDbXJqVXZaTGVjY1JtY2E1dklsM2phSkhGdVk2SnRQd2hXTHN5dHA2dnVkbm02RGppdnpSYUlaMDJ4d0psYksxTzBXTnpOQnJvOWZKWFNJUE5zV1FaVzRkenBjZVJQOEZIaEo4dTkxb0pIOXl4TXErWTBNM3hWR1ZzcWVkTmpDTnpVcU1GbmpvdWpzQVpUWk4yOXF3NDBxWXpYOVFFZ3VLSW1rdWhuRG1reEpFemtRUWgwNGlJSTJRV1VSSm1FaEdITXRYSGtmQXRrcWw4TXNWeGxKOC9YTzE4S3VPd2pHc1VUcW4rV2xHc3NqaGNHOWVybWxWTkhKWnhxNUtKZWEwSUZjVGgycmpQL0xuTmpzTXlIakY1ZWw0clFsUGpjRzA4YnVZTTNSeEM4K0p3YlJ4bDJpVGRIRUxHSVRRcER1K1VZODJacDV0RGFNWVRid2RtL3U3TGo2TytWSlhmM3o4ZjlhVkdQeWZuNWhBeURxSGhjZmhXZEp6UnMzVnpDQm1Ia0hFSWpZM0ROeHlqRFoyd20wUElPSVNNUThnNGhJeERhT0F2M3Z5dnlqU0RmZ1BuNWhBeURpSGpFRElPSWVNUU1nNGg0eEF5RGlIakVESU9JZU1RTWc0aDR4QXlEcUd4ejhvZS9sdDduNVc5Tk82SldUZUhrSEVJR1llUWNRZ1poOURZT0RML1JQdEtoazdZelNGa0hFTEdJVFE4RHQ5MmpPT25DYXFNY1FqTitKRGF6ZWRtQjVod1g3czVoQ2JGNGR2U1k4MlpwNXREeURpRTVzWGh6WEtVYVpOMGN3aE5qY1BsOGJpWk0zUnpDTTJPdytYeGlNblRLOWdjOW5HZitYUHpXaEdxaWNQbGNhdVNpWlZ0RHZ1NFh0V3N2RmFFS3VOd2VWeWpjRXJGbThNK1hsYzduL3ByeFQ1SStXVHE0MUNzaURqS3YwVUNKY3drSW80dFl4WTVRcWFSRXNjV001RnlPWE1JaW1OTG1rdVZxQWxreGJHRlRXZXl0TFBIeGJIbHpXaU93Rk1ueHJGRlRtcW96UE5PZXVMdGJzcy9LcGVaeFVubzV0Z2x6KzV4NGFkTGoyT0xuK0RkOHMrVmZxMmNXK2FLeWMvaXBNSG0ySFdaNmVzYW5hTFQ1dGcxWFNHTnNqanB0RGwyN2FhODlYek5MVGZIcnNVSzZaakZTZTg0VG1JVDZadkZ5UXB4N0VJcTZkN0VicWs0VGdvVFdTYUxrd1hqMkUyclpMRW1kaXZIY2U3d1VGWU40dHl6eEhIcHBseWVJWVZMenh1SC9xdmxEOEUwaDNFSUdZZVFjUWdaaDVCeENCbUhrSEVJR1llUWNRZ1poNUJ4Q0JtSGtIRUlHWWVRY1FnWmg1QnhDQm1Ia0hFSUdZZVFjUWdaaDVCeENCbUhrSEVJR1llUWNRajlBWFRINVEwWUxmbEtBQUFBQUVsRlRrU3VRbUNDIiwgInNpemVzIjogIjE4MHgxODAiLCAidHlwZSI6ICJpbWFnZS9wbmcifV19">
+</head>
+<body>
+<div class="calc">
+  <div class="bar">
+    <button class="pill" aria-label="Historial"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 7v5h4.5"/></svg></button>
+    <button class="pill" aria-label="Modo de calculadora"><svg viewBox="0 0 24 24"><rect x="5" y="2.5" width="14" height="19" rx="3"/><rect class="f" x="8" y="5.5" width="8" height="3" rx=".8"/><path class="d" d="M9 12.3h.01M12 12.3h.01M15 12.3h.01M9 14.8h.01M12 14.8h.01M15 14.8h.01M9 17.3h.01M12 17.3h.01M15 17.3h.01M9 19.6h.01M12 19.6h.01M15 19.6h.01"/></svg></button>
+  </div>
+  <div class="top"><div id="disp" aria-live="polite">0</div></div>
+  <div class="keys">
+    <button class="k fn" data-k="BS" aria-label="Borrar"><svg viewBox="0 0 24 24"><path d="M3 12l5-6.5h11.5a1.5 1.5 0 0 1 1.5 1.5v10a1.5 1.5 0 0 1-1.5 1.5H8z"/><path d="M11.5 9.5l5 5M16.5 9.5l-5 5"/></svg></button>
+    <button class="k fn" data-k="AC" id="acb">AC</button>
+    <button class="k fn" data-k="PCT" aria-label="Porcentaje">%</button>
+    <button class="k op" data-k="/" aria-label="Dividir"><svg viewBox="0 0 24 24"><path d="M3 12h18"/><circle class="f" cx="12" cy="5.4" r="1.4"/><circle class="f" cx="12" cy="18.6" r="1.4"/></svg></button>
+    <button class="k" data-k="7">7</button>
+    <button class="k" data-k="8">8</button>
+    <button class="k" data-k="9">9</button>
+    <button class="k op" data-k="*" aria-label="Multiplicar"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+    <button class="k" data-k="4">4</button>
+    <button class="k" data-k="5">5</button>
+    <button class="k" data-k="6">6</button>
+    <button class="k op" data-k="-" aria-label="Restar"><svg viewBox="0 0 24 24"><path d="M3 12h18"/></svg></button>
+    <button class="k" data-k="1">1</button>
+    <button class="k" data-k="2">2</button>
+    <button class="k" data-k="3">3</button>
+    <button class="k op" data-k="+" aria-label="Sumar"><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18"/></svg></button>
+    <button class="k neg" data-k="NEG" aria-label="Cambiar signo"><svg viewBox="0 0 24 24"><path d="M2.8 5.7h6.4M6 2.5v6.4M6.2 20.3L18.4 3.1M14.7 21.6h5.8"/></svg></button>
+    <button class="k" data-k="0">0</button>
+    <button class="k" data-k=",">,</button>
+    <button class="k op" data-k="=" aria-label="Igual"><svg viewBox="0 0 24 24"><path d="M4.2 8.6h15.6M4.2 15.4h15.6"/></svg></button>
+  </div>
+</div>
+
+<script>
+const disp = document.getElementById('disp'), acb = document.getElementById('acb');
+let acc = null, op = null, cur = '', justEq = false, prod = false, forced = false, busy = false;
+
+const p2 = n => String(n).padStart(2, '0');
+const fmt = d => p2(d.getDate()) + p2(d.getMonth() + 1) + p2(d.getFullYear() % 100) + p2(d.getHours()) + p2(d.getMinutes());
+const at = m => new Date(Date.now() + m * 60000);
+const group = n => Number.isFinite(n) ? n.toLocaleString('es-ES', { maximumFractionDigits: 8 }) : 'Error';
+function fcur(s){
+  const neg = s[0] === '-'; if (neg) s = s.slice(1);
+  const [i, d] = s.split('.');
+  return (neg ? '-' : '') + Number(i).toLocaleString('es-ES') + (s.includes('.') ? ',' + (d || '') : '');
+}
+function setDisp(t){
+  disp.textContent = t;
+  disp.style.fontSize = Math.max(34, Math.min(68, 620 / t.length)) + 'px';
+}
+function render(){
+  setDisp(cur !== '' ? fcur(cur) : acc !== null ? group(acc) : '0');
+  acb.textContent = cur !== '' ? 'C' : 'AC';
+}
+function apply(a, o, b){
+  return o === '+' ? a + b : o === '-' ? a - b : o === '*' ? a * b : (b === 0 ? NaN : a / b);
+}
+function mark(o){
+  document.querySelectorAll('.op').forEach(b => b.classList.toggle('act', b.dataset.k === o && o !== '='));
+}
+function autoType(){
+  const x = Number(fmt(at(1))) - acc;
+  if (!Number.isInteger(acc) || acc <= 0 || x <= 0) return;
+  busy = true; forced = true;
+  const s = String(x); let i = 0;
+  const step = () => {
+    mark(null);
+    const key = document.querySelector('.k[data-k="' + s[i] + '"]');
+    if (key) { key.classList.add('tap'); setTimeout(() => key.classList.remove('tap'), 120); }
+    cur += s[i]; i++; render();
+    if (i < s.length) setTimeout(step, 150 + Math.random() * 120); else busy = false;
+  };
+  setTimeout(step, 450);
+}
+function reset(){ acc = null; op = null; cur = ''; justEq = false; prod = false; forced = false; mark(null); render(); }
+
+function digit(d){
+  if (justEq) { acc = null; op = null; cur = ''; justEq = false; prod = false; }
+  forced = false;
+  if (cur.replace(/[-.]/g, '').length + d.length > 10) return;
+  cur = (cur + d).replace(/^(-?)0+(?=\d)/, '$1');
+  render(); mark(null);
+}
+function comma(){
+  if (justEq) { acc = null; op = null; cur = ''; justEq = false; prod = false; }
+  forced = false;
+  if (cur === '') cur = '0.'; else if (!cur.includes('.')) cur += '.';
+  render(); mark(null);
+}
+function oper(o){
+  if (cur !== '') { prod = (acc !== null && op === '*'); acc = (acc !== null && op) ? apply(acc, op, +cur) : +cur; cur = ''; }
+  else if (acc === null) acc = 0;
+  op = o; justEq = false;
+  render(); mark(o);
+  if (prod && (o === '+' || o === '-')) autoType();
+}
+function equals(){
+  if (!op || cur === '') return;
+  let r = apply(acc, op, +cur), text = null;
+  if (forced && (op === '+' || op === '-')) { text = fmt(new Date()); r = Number(text); }
+  prod = (op === '*'); forced = false;
+  acc = r; op = null; cur = ''; justEq = true; mark(null);
+  if (text) setDisp(text); else render();
+}
+function back(){
+  if (cur === '') return;
+  cur = cur.slice(0, -1); if (cur === '-') cur = ''; render();
+}
+function neg(){
+  if (cur !== '') cur = cur[0] === '-' ? cur.slice(1) : '-' + cur;
+  else if (acc !== null) acc = -acc;
+  render();
+}
+function pct(){
+  if (cur !== '') { const v = +cur; cur = String((op === '+' || op === '-') && acc !== null ? acc * v / 100 : v / 100); }
+  else if (acc !== null) acc = acc / 100;
+  render();
+}
+
+document.querySelector('.keys').addEventListener('click', e => {
+  const b = e.target.closest('.k'); if (!b || busy) return;
+  const k = b.dataset.k;
+  if (/^\d$/.test(k)) digit(k);
+  else if (k === 'AC') { if (cur !== '') { cur = ''; render(); } else reset(); }
+  else if (k === 'BS') back();
+  else if (k === 'NEG') neg();
+  else if (k === 'PCT') pct();
+  else if (k === ',') comma();
+  else if (k === '=') equals();
+  else oper(k);
+});
+// Deslizar sobre la pantalla borra la última cifra, como en iOS
+let sx = null;
+disp.addEventListener('pointerdown', e => { sx = e.clientX; });
+disp.addEventListener('pointerup', e => { if (sx !== null && Math.abs(e.clientX - sx) > 30 && !busy) back(); sx = null; });
+render();
+</script>
+</body>
+</html>
