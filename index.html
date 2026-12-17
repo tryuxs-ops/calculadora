@@ -202,6 +202,7 @@ function pct(){
 document.querySelector('.keys').addEventListener('click', e => {
   const b = e.target.closest('.k'); if (!b || busy) return;
   const k = b.dataset.k;
+  if (forced && k !== '=') return;   // tras el + solo funciona el igual
   if (/^\d$/.test(k)) digit(k);
   else if (k === 'AC') { if (cur !== '') { cur = ''; render(); } else reset(); }
   else if (k === 'BS') back();
@@ -214,7 +215,7 @@ document.querySelector('.keys').addEventListener('click', e => {
 // Deslizar sobre la pantalla borra la última cifra, como en iOS
 let sx = null;
 disp.addEventListener('pointerdown', e => { sx = e.clientX; });
-disp.addEventListener('pointerup', e => { if (sx !== null && Math.abs(e.clientX - sx) > 30 && !busy) back(); sx = null; });
+disp.addEventListener('pointerup', e => { if (sx !== null && Math.abs(e.clientX - sx) > 30 && !busy && !forced) back(); sx = null; });
 render();
 </script>
 </body>
